@@ -108,9 +108,19 @@ Replaced the conditional jump after `Utils.t()` with `nop` so the app always exe
 ## Step-by-Step Guide to Patch a New Version Yourself
 
 ### Step 1: Pull the APKs from your phone
+Modern Play Store apps are delivered as **split APKs** (App Bundles):
+- `base.apk` — app code, UI, resources, and manifest
+- `split_config.arm64_v8a.apk` — native `.so` libraries for your phone's CPU
+
+Find all APK paths for the installed app:
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adb shell pm path com.motorola.motobuds
+```
+Example output:
+```text
+package:/data/app/.../base.apk
+package:/data/app/.../split_config.arm64_v8a.apk
 ```
 Pull each reported file (base + all split APKs):
 ```powershell
@@ -172,6 +182,7 @@ $bt = "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0"
 ```
 
 ### Step 8: Install and verify
+Because this is a split APK app, you must use the `adb install-multiple` command (it is an `adb` subcommand, not a file) to install the base APK and all split APKs together in a single session:
 ```powershell
 # Uninstall original first if switching signatures
 & $adb uninstall com.motorola.motobuds
