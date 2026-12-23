@@ -1,0 +1,12 @@
+# Apktool / build artifacts
+apk/
+*.apk
+*_decoded/
+*_full/
+*_unsigned.apk
+*_aligned.apk
+*.idsig
+
+# Signing keys (keep local only)
+*.keystore
+*.jks
